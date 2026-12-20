@@ -3,6 +3,12 @@
 void HeltecV4Board::begin() {
     ESP32Board::begin();
 
+#if defined(HELTEC_LORA_V4_ILI9341)
+    // Bound board I2C timeouts so an unattached/noisy Wire bus (GPIO4/GPIO3)
+    // cannot stall boot or the UI loop (CardKB / RTC / BME280 probes).
+    Wire.setTimeOut(20);
+#endif
+
 
 #if defined(PIN_ADC_CTRL) && PIN_ADC_CTRL >= 0
     pinMode(PIN_ADC_CTRL, OUTPUT);
@@ -130,6 +136,8 @@ void HeltecV4Board::begin() {
   const char* HeltecV4Board::getManufacturerName() const {
 #if defined(HELTEC_LORA_V4_R8)
     return "Heltec V4-R8";
+#elif defined(HELTEC_LORA_V4_ILI9341)
+    return loRaFEMControl.getFEMType() == KCT8103L_PA ? "Heltec V4.3 ILI9341" : "Heltec V4 ILI9341";
 #elif defined(HELTEC_LORA_V4_TFT)
     return loRaFEMControl.getFEMType() == KCT8103L_PA ? "Heltec V4.3 TFT" : "Heltec V4 TFT";
 #else

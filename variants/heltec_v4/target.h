@@ -16,9 +16,9 @@ extern "C" void set_boot_phase(int phase);
 #ifdef DISPLAY_CLASS
 #ifdef HELTEC_LORA_V4_OLED
     #include <helpers/ui/SSD1306Display.h>
-#elif defined(HELTEC_LORA_V4_R8)
-    // V4-R8 + Expansion Kit V2: TFT on hardware SPI (shared with micro-SD). Must
-    // come before the HELTEC_LORA_V4_TFT branch — the R8 build defines both.
+#elif defined(HELTEC_LORA_V4_R8) || defined(HELTEC_LORA_V4_ILI9341)
+    // V4-R8 + Expansion Kit V2 (or V4 + external ILI9341/XPT2046): TFT on hardware
+    // SPI2/FSPI via LovyanGFX. Must come before HELTEC_LORA_V4_TFT — both are defined.
     #include "LGFXDisplay.h"
 #elif defined(HELTEC_LORA_V4_TFT)
     #include <helpers/ui/ST7789LCDDisplay.h>

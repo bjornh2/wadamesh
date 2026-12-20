@@ -11,8 +11,8 @@ struct BootTrace {
 HeltecV4Board board;
 
 #if defined(P_LORA_SCLK)
-  #if defined(HELTEC_LORA_V4_R8)
-    static SPIClass spi(HSPI);   // R8: LoRa on HSPI; the TFT + micro-SD own FSPI (SPI2)
+  #if defined(HELTEC_LORA_V4_R8) || defined(HELTEC_LORA_V4_ILI9341)
+    static SPIClass spi(HSPI);   // LoRa on HSPI; TFT (+ SD or XPT2046) owns FSPI (SPI2)
   #else
     static SPIClass spi;
   #endif

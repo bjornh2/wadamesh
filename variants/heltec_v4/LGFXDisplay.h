@@ -21,12 +21,21 @@
 // -D LGFX_SPI_WRITE_HZ=40000000 if a unit shows tearing / garbled bands. Exposed here
 // (not just in the .cpp) so Settings -> About can report it.
 #ifndef LGFX_SPI_WRITE_HZ
+#if defined(HELTEC_LORA_V4_ILI9341)
+  #define LGFX_SPI_WRITE_HZ 40000000
+#else
   #define LGFX_SPI_WRITE_HZ 80000000
+#endif
 #endif
 
 class LGFXDisplay : public DisplayDriver {
 private:
+#if defined(HELTEC_LORA_V4_ILI9341)
+  lgfx::Panel_ILI9341 _panel;
+  lgfx::Touch_XPT2046 _touch;
+#else
   lgfx::Panel_ST7789  _panel;
+#endif
   lgfx::Bus_SPI       _bus;
   lgfx::Light_PWM     _light;
   lgfx::LGFX_Device   _lcd;
@@ -89,4 +98,10 @@ public:
   // HSPI s_cmd_spi shim — that shim re-routes GPIO16/15 to HSPI and steals the
   // FSPI display pins from LGFX, wedging the bus on wake (frozen last frame).
   void panelSleep(bool sleep);
+
+#if defined(HELTEC_LORA_V4_ILI9341)
+  // ---- XPT2046 resistive touch (shares SPI2_HOST / FSPI with the ILI9341) ----
+  bool getTouchPoint(uint16_t& x, uint16_t& y, uint16_t* raw_x = nullptr, uint16_t* raw_y = nullptr);
+  bool getTouchRaw(uint16_t& rx, uint16_t& ry);
+#endif
 };

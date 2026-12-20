@@ -300,8 +300,8 @@ static_assert(ChannelSenderSplit::kMaxWireName >= (size_t)UITask::MAX_SENDER_NAM
     #include <CrowPanel35Display.h>
   #elif defined(HAS_CROWPANEL_50)
     #include <CrowPanel50Display.h>
-  #elif defined(HAS_RAK_TAP_V2)
-    #include <LGFXDisplay.h>                 // LovyanGFX FSPI on RAK Tap V2
+  #elif defined(HAS_RAK_TAP_V2) || defined(HELTEC_LORA_V4_ILI9341)
+    #include <LGFXDisplay.h>                 // LovyanGFX FSPI (RAK Tap V2 / Heltec V4 ILI9341)
   #elif defined(HAS_TDISPLAY_P4)
     #if defined(HAS_TDP4_LCD)
       #include <HI8561Display.h>             // HI8561 TFT-LCD (LCD SKU) on the T-Display P4
@@ -400,7 +400,7 @@ static_assert(ChannelSenderSplit::kMaxWireName >= (size_t)UITask::MAX_SENDER_NAM
     extern CrowPanel35Display display;
   #elif defined(HAS_CROWPANEL_50)
     extern CrowPanel50Display display;
-  #elif defined(HAS_RAK_TAP_V2) || defined(HELTEC_LORA_V4_R8) || defined(HAS_TWATCH_S3)
+  #elif defined(HAS_RAK_TAP_V2) || defined(HELTEC_LORA_V4_R8) || defined(HELTEC_LORA_V4_ILI9341) || defined(HAS_TWATCH_S3)
     extern LGFXDisplay display;
   #elif defined(HAS_TDISPLAY_P4)
     extern DISPLAY_CLASS display;            // RM69A10Display (AMOLED) or HI8561Display (LCD) — set in CMakeLists
@@ -6659,7 +6659,7 @@ static void lvglFlushImpl(lv_disp_drv_t* disp_drv, const lv_area_t* area, lv_col
     return;
   }
 #endif
-#if defined(HELTEC_LORA_V4_R8)
+#if defined(HELTEC_LORA_V4_R8) || defined(HELTEC_LORA_V4_ILI9341)
   // Async DMA band flush: returns as soon as the swapped copy is handed to the SPI DMA, so
   // LVGL renders the next band while this one drains; the last band of the refresh closes
   // the frame transaction. The screenshot/web-mirror copies below read color_p, which the
@@ -6707,14 +6707,14 @@ static void applyHardwarePanelRotation(uint8_t lvgl_rot) {
   else if (lvgl_rot == LV_DISP_ROT_270) display.setDisplayRotation(3);
 #if defined(HAS_CROWPANEL_35) || defined(HAS_CROWPANEL_50) || defined(HAS_WIO_TRACKER_L2)
   else if (lvgl_rot == LV_DISP_ROT_180) display.setDisplayRotation(2);
-#elif defined(HELTEC_LORA_V4_R8)
-  // The R8's LovyanGFX panel is portrait at rotation 0, whatever the inherited
-  // DISPLAY_ROTATION=2 says, so its half turn is 2 (#701).
+#elif defined(HELTEC_LORA_V4_R8) || defined(HELTEC_LORA_V4_ILI9341)
+  // LovyanGFX panel is portrait at rotation 0, whatever DISPLAY_ROTATION says,
+  // so its half turn is 2 (#701).
   else if (lvgl_rot == LV_DISP_ROT_180) display.setDisplayRotation(2);
 #elif defined(DISPLAY_ROTATION)
   else if (lvgl_rot == LV_DISP_ROT_180) display.setDisplayRotation((DISPLAY_ROTATION + 2) & 3);
 #endif
-#if defined(HAS_CROWPANEL_35) || defined(HAS_CROWPANEL_50) || defined(HAS_WIO_TRACKER_L2)
+#if defined(HAS_CROWPANEL_35) || defined(HAS_CROWPANEL_50) || defined(HAS_WIO_TRACKER_L2) || defined(HELTEC_LORA_V4_ILI9341)
   else                                  display.setDisplayRotation(0);
 #elif defined(ATTAKY_MESH_SERIES)
   else                                  display.setDisplayRotation(DISPLAY_ROTATION);
@@ -87865,8 +87865,8 @@ bool UITask::setDeviceTimeFromSystemClock() {
 #endif
 }
 
-#if defined(HELTEC_LORA_V4_R8)
-// ---- V4-R8 panel sleep (anti burn-in) --------------------------------------
+#if defined(HELTEC_LORA_V4_R8) || defined(HELTEC_LORA_V4_ILI9341)
+// ---- V4-R8 / ILI9341 panel sleep (anti burn-in) ----------------------------
 // The R8 (which defines HELTEC_LORA_V4_TFT too) drives its ST7789 with LovyanGFX
 // on the shared FSPI/SPI2 bus, NOT the Adafruit driver on HSPI. So it must NOT use
 // the HSPI s_cmd_spi shim below: that shim's SPIClass(HSPI)->begin(16,-1,15,-1)
@@ -92185,7 +92185,7 @@ void UITask::loop() {
     #if defined(LILYGO_TDECK)
       tdeckRtcLateProbe();   // the bus works now: retry a DS3231 the boot probe missed (#378)
     #endif
-    #if defined(HAS_WIO_TRACKER_L2) || defined(HAS_CROWPANEL_35)
+    #if defined(HAS_WIO_TRACKER_L2) || defined(HAS_CROWPANEL_35) || defined(HELTEC_LORA_V4_ILI9341)
       // GT911 (LovyanGFX) and the TCA9535/ADS1115 (Wire) share I2C0 on
       // Wio's GPIO47/48; the CrowPanel 3.5's GT911 shares I2C0 on GPIO15/16.
       // Keep every transaction on loopTask so polling cannot interrupt Wire.

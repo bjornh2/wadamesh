@@ -902,6 +902,9 @@ void setup() {
       else             display.setDisplayRotation(0);  // restore saved portrait
 #elif defined(HELTEC_LORA_V4_R8)
       else if (r == 2) display.setDisplayRotation(2);  // portrait 180: the R8's LovyanGFX portrait is 0 (#701)
+// #elif defined(HELTEC_LORA_V4_R8) || defined(HELTEC_LORA_V4_ILI9341)  //BjH
+#elif defined(HELTEC_LORA_V4_ILI9341)
+      else if (r == 2) display.setDisplayRotation(2);  // portrait 180: LovyanGFX portrait is 0 (#701)
 #elif defined(HELTEC_LORA_V4_TFT) || defined(ATTAKY_MESH_SERIES)
       else if (r == 2) display.setDisplayRotation((DISPLAY_ROTATION + 2) & 3);   // portrait 180 (#698)
 #endif
